@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "@/lib/api";
+import { apiGet, apiPatch, apiPost } from "@/lib/api";
 
 export const addVehicle = (vehicleData, token) =>
   apiPost("/vehicles", vehicleData, token);
@@ -124,4 +124,125 @@ export const getVehicleById = async (id, token) => {
     console.error("Get vehicle details error:", error.message);
     throw error;
   }
+};
+
+
+
+// Check vehicle availability
+export const checkVehicleAvailability = async (
+  vehicleId,
+  startDate,
+  endDate
+) => {
+  try {
+    if (!vehicleId) {
+      throw new Error("Vehicle ID is required");
+    }
+
+    if (!startDate || !endDate) {
+      throw new Error("Start date and end date are required");
+    }
+
+    const params = new URLSearchParams({
+      startDate,
+      endDate,
+    });
+
+    const result = await apiGet(
+      `/vehicles/${vehicleId}/availability?${params.toString()}`
+    );
+
+    return result;
+  } catch (error) {
+    console.error("Check availability error:", error.message);
+    throw error;
+  }
+};
+
+// Create a new booking
+export const createBooking = async (
+  vehicleId,
+  startDate,
+  endDate,
+  token
+) => {
+  try {
+    if (!vehicleId) {
+      throw new Error("Vehicle ID is required");
+    }
+
+    if (!startDate || !endDate) {
+      throw new Error("Start date and end date are required");
+    }
+
+    if (!token) {
+      throw new Error("Authentication required. Please login first.");
+    }
+
+    const result = await apiPost(
+      "/bookings",
+      {
+        vehicleId,
+        startDate,
+        endDate,
+      },
+      token
+    );
+
+    return result;
+  } catch (error) {
+    console.error("Create booking error:", error.message);
+    throw error;
+  }
+};
+
+export const createCheckoutSession = async (bookingId, token) => {
+  if (!bookingId) {
+    throw new Error("Booking ID is required");
+  }
+
+  if (!token) {
+    throw new Error("Authentication required. Please login first.");
+  }
+
+  return apiPost("/payments/checkout-session", { bookingId }, token);
+};
+
+export const getBookings = async (filters = {}, token) => {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value));
+    }
+  });
+  const query = params.toString();
+  return apiGet(`/bookings${query ? `?${query}` : ""}`, token);
+};
+
+export const getBookingById = (bookingId, token) => {
+  if (!bookingId) {
+    throw new Error("Booking ID is required");
+  }
+  return apiGet(`/bookings/${bookingId}`, token);
+};
+
+export const reconcileBookingPayment = (bookingId, token) => {
+  if (!bookingId) {
+    throw new Error("Booking ID is required");
+  }
+  return apiPost(`/bookings/${bookingId}/reconcile-payment`, {}, token);
+};
+
+export const updateBookingStatus = (bookingId, status, token) => {
+  if (!bookingId || !status) {
+    throw new Error("Booking ID and status are required");
+  }
+  return apiPatch(`/bookings/${bookingId}/status`, { status }, token);
+};
+
+export const retryBookingRefund = (bookingId, token) => {
+  if (!bookingId) {
+    throw new Error("Booking ID is required");
+  }
+  return apiPost(`/bookings/${bookingId}/refund-retry`, {}, token);
 };

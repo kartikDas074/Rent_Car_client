@@ -18,7 +18,9 @@ export const apiPost = async (endpoint, body, token) => {
       const error = new Error(
         result.message || result.error || "Something went wrong"
       );
+      error.status = response.status;
       error.details = result.errors || result.details;
+      error.data = result.data;
       throw error;
     }
 
@@ -26,6 +28,30 @@ export const apiPost = async (endpoint, body, token) => {
   } catch (error) {
     throw error;
   }
+};
+
+export const apiPatch = async (endpoint, body, token) => {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(
+      result.message || result.error || "Something went wrong",
+    );
+    error.status = response.status;
+    error.details = result.errors || result.details;
+    error.data = result.data;
+    throw error;
+  }
+
+  return result;
 };
 
 export const apiGet = async (endpoint, token = null) => {
@@ -46,7 +72,10 @@ export const apiGet = async (endpoint, token = null) => {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.message || "Failed to fetch data");
+      const error = new Error(result.message || "Failed to fetch data");
+      error.status = response.status;
+      error.data = result.data;
+      throw error;
     }
 
     return result;
