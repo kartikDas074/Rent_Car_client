@@ -10,8 +10,10 @@ import AccountTypeSelector from "./AccountTypeSelector";
 import GoogleAuthButton from "./GoogleAuthButton";
 import PasswordInput from "./PasswordInput";
 import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function SignUpForm() {
+  const router = useRouter();
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const {
@@ -29,7 +31,8 @@ export default function SignUpForm() {
   const completeAuthentication = async () => {
     await authClient.getSession();
     await authClient.token();
-    window.location.assign("/");
+    router.replace("/");
+    router.refresh();
   };
 
   const onSubmit = async (formData) => {

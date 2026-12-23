@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
@@ -10,6 +11,7 @@ import GoogleAuthButton from "./GoogleAuthButton";
 import PasswordInput from "./PasswordInput";
 
 export default function SignInForm() {
+  const router = useRouter();
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const {
@@ -38,7 +40,9 @@ export default function SignInForm() {
       if (data) {
         await authClient.getSession();
         await authClient.token();
-        window.location.assign("/");
+        const next = new URLSearchParams(window.location.search).get("next");
+        router.replace(next && next.startsWith("/") ? next : "/");
+        router.refresh();
       }
     } catch {
       setServerError("Sign-in failed. Please try again.");
