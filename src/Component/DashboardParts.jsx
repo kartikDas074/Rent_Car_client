@@ -2,7 +2,13 @@
 
 import { Search } from "lucide-react";
 
-export function MetricCard({ icon: Icon, label, value, tone = "orange" }) {
+export function MetricCard({
+  icon: Icon,
+  label,
+  value,
+  detail,
+  tone = "orange",
+}) {
   return (
     <article className="metric-card">
       <div className={`metric-icon ${tone}`}>
@@ -11,6 +17,7 @@ export function MetricCard({ icon: Icon, label, value, tone = "orange" }) {
       <div>
         <p>{label}</p>
         <strong>{value}</strong>
+        {detail && <small className="metric-detail">{detail}</small>}
       </div>
     </article>
   );

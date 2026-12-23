@@ -1,9 +1,38 @@
-import { apiGet, apiPatch, apiPost } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api";
 
 export const addVehicle = (vehicleData, token) =>
   apiPost("/vehicles", vehicleData, token);
 
 export const AddVehicle = addVehicle;
+
+export const uploadVehicleImage = async (file) => {
+  if (!file?.type?.startsWith("image/")) {
+    throw new Error("Choose an image file to upload.");
+  }
+  const cloudName = process.env.NEXT_PUBLIC_CLOUD_NAME;
+  const uploadPreset = process.env.NEXT_PUBLIC_UPLOAD_PRESET;
+  if (!cloudName || !uploadPreset) {
+    throw new Error(
+      "Image uploads are not configured. Set NEXT_PUBLIC_CLOUD_NAME and NEXT_PUBLIC_UPLOAD_PRESET.",
+    );
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", uploadPreset);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+    { method: "POST", body: formData },
+  );
+  const result = await response.json();
+  if (!response.ok || !result.secure_url) {
+    throw new Error(
+      result.error?.message || "Image upload failed. Please try another image.",
+    );
+  }
+  return result.secure_url;
+};
 
 
 export const getVehicles = async (filters = {}, token = null) => {
@@ -124,6 +153,47 @@ export const getVehicleById = async (id, token) => {
     console.error("Get vehicle details error:", error.message);
     throw error;
   }
+};
+
+
+
+// Update vehicle
+export const updateVehicle = (vehicleId, vehicleData, token) => {
+  if (!vehicleId || !vehicleData || !token) {
+    throw new Error("Vehicle ID, vehicle data and token are required");
+  }
+
+  return apiPatch(`/vehicles/${vehicleId}`, vehicleData, token);
+};
+
+// Delete vehicle
+export const deleteVehicle = (vehicleId, token) => {
+  if (!vehicleId || !token) {
+    throw new Error("Vehicle ID and token are required");
+  }
+
+  return apiDelete(`/vehicles/${vehicleId}`, token);
+};
+
+export const getMyVehicles = (filters = {}, token) => {
+  if (!token) {
+    throw new Error("Authentication required. Please login first.");
+  }
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value));
+    }
+  });
+  const query = params.toString();
+  return apiGet(`/vehicles/my-vehicles${query ? `?${query}` : ""}`, token);
+};
+
+export const getOwnerDashboard = (token) => {
+  if (!token) {
+    throw new Error("Authentication required. Please login first.");
+  }
+  return apiGet("/owner/dashboard", token);
 };
 
 

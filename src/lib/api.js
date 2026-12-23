@@ -83,3 +83,23 @@ export const apiGet = async (endpoint, token = null) => {
     throw error;
   }
 };
+
+export const apiDelete = async (endpoint, token) => {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(result.message || "Something went wrong");
+    error.status = response.status;
+    error.data = result.data;
+    throw error;
+  }
+
+  return result;
+};

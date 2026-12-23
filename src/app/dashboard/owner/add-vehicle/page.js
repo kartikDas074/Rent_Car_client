@@ -9,7 +9,7 @@ import { z } from "zod";
 import { Bike, CarFront, ImagePlus, LoaderCircle, Trash2, Upload } from "lucide-react";
 import DashboardLayout from "@/Component/DashboardLayout";
 import { authClient } from "@/lib/auth-client";
-import { addVehicle } from "@/lib/vehicle";
+import { addVehicle, uploadVehicleImage } from "@/lib/vehicle";
 
 const currentYear = new Date().getFullYear();
 
@@ -153,38 +153,17 @@ export default function AddVehiclePage() {
       return;
     }
 
-    const cloudName = process.env.NEXT_PUBLIC_CLOUD_NAME;
-    const uploadPreset = process.env.NEXT_PUBLIC_UPLOAD_PRESET;
-    if (!cloudName || !uploadPreset) {
-      setNotice({
-        type: "error",
-        message: "Image uploads are not configured. Set NEXT_PUBLIC_CLOUD_NAME and NEXT_PUBLIC_UPLOAD_PRESET.",
-      });
-      return;
-    }
-
     setNotice(null);
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", uploadPreset);
-
-      const response = await fetch(
-        `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
-        { method: "POST", body: formData },
-      );
-      const result = await response.json();
-      if (!response.ok || !result.secure_url) {
-        throw new Error(result.error?.message || "Image upload failed. Please try another image.");
-      }
+      const imageUrl = await uploadVehicleImage(file);
 
       const latestImages = getValues("images") || [];
       if (latestImages.length >= 8) {
         setNotice({ type: "error", message: "You can upload up to 8 images." });
         return;
       }
-      setValue("images", [...latestImages, result.secure_url], {
+      setValue("images", [...latestImages, imageUrl], {
         shouldDirty: true,
         shouldValidate: true,
       });
