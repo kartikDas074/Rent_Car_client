@@ -40,7 +40,7 @@ export default function DashboardLayout({ role, title, subtitle, navItems, child
   const user = data?.user || data?.session?.user;
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const actualRole = ["customer", "owner", "admin"].includes(user?.role)
+  const actualRole = ["customer", "owner", "admin", "blocked"].includes(user?.role)
     ? user.role
     : "customer";
   const expectedRole = role === "admin" ? "admin" : role === "owner" ? "owner" : "customer";
@@ -52,6 +52,7 @@ export default function DashboardLayout({ role, title, subtitle, navItems, child
       router.replace(`/login?next=${next}`);
       return;
     }
+    if (actualRole === "blocked") return;
     if (actualRole !== expectedRole) {
       router.replace(`/dashboard/${actualRole}`);
     }
@@ -78,6 +79,18 @@ export default function DashboardLayout({ role, title, subtitle, navItems, child
         <h1>Unable to load your session</h1>
         <p>Please refresh the page or sign in again.</p>
         <Link className="primary-link" href="/login">Go to login</Link>
+      </main>
+    );
+  }
+
+  if (user && actualRole === "blocked") {
+    return (
+      <main className="dashboard-state">
+        <h1>Account blocked</h1>
+        <p>Your RideNest account is blocked. Contact support if you believe this is a mistake.</p>
+        <button type="button" className="dashboard-blocked-signout" onClick={logout}>
+          Sign out
+        </button>
       </main>
     );
   }

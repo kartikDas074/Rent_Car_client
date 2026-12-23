@@ -196,6 +196,20 @@ export const getOwnerDashboard = (token) => {
   return apiGet("/owner/dashboard", token);
 };
 
+export const getCustomerDashboard = (token) => {
+  if (!token) {
+    throw new Error("Authentication required. Please login first.");
+  }
+  return apiGet("/customer/dashboard", token);
+};
+
+export const getAdminDashboard = (token) => {
+  if (!token) {
+    throw new Error("Authentication required. Please login first.");
+  }
+  return apiGet("/admin/dashboard", token);
+};
+
 
 
 // Check vehicle availability
