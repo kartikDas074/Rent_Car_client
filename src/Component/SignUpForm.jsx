@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoaderCircle } from "lucide-react";
 
@@ -18,15 +18,21 @@ export default function SignUpForm() {
   const [submitting, setSubmitting] = useState(false);
   const {
     register,
+    control,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", confirmPassword: "", role: "customer" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      role: "customer",
+    },
   });
-  const role = watch("role");
+  const role = useWatch({ control, name: "role" });
 
   const completeAuthentication = async () => {
     await authClient.getSession();
@@ -38,30 +44,25 @@ export default function SignUpForm() {
   const onSubmit = async (formData) => {
     setServerError("");
     setSubmitting(true);
-    //console.log(values);
+
     const finalUserData = {
       name: formData.name,
       email: formData.email,
       password: formData.password,
-      role: formData.role
+      role: formData.role,
     };
-    console.log(formData);
+
     try {
-      const { data, error } =await authClient.signUp.email({
-        ...formData
-      })
+      const { data, error } = await authClient.signUp.email(finalUserData);
       if (error) {
-        console.log(`Error:${error}`)
-        //setServerError(error.message || "Account creation failed.");
+        setServerError(error.message || "Account creation failed.");
         return;
       }
-     if (data) {
-      console.log("Dhuke to geci rey");
-      await completeAuthentication();
-     }
+      if (data) {
+        await completeAuthentication();
+      }
     } catch {
-      console.log(`Errorws:Duktei pari nai`)
-      //setServerError("Account creation failed. Please try again.");
+      setServerError("Account creation failed. Please try again.");
     } finally {
       setSubmitting(false);
     }

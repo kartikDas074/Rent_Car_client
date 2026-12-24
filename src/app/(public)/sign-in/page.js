@@ -6,7 +6,7 @@ export const metadata = {
   title: "Sign in | RideNest",
 };
 
-export default function SignInPage({ searchParams }) {
+export default function SignInPage() {
   return (
     <AuthLayout
       eyebrow="WELCOME BACK"

@@ -9,8 +9,12 @@ export const uploadVehicleImage = async (file) => {
   if (!file?.type?.startsWith("image/")) {
     throw new Error("Choose an image file to upload.");
   }
-  const cloudName = process.env.NEXT_PUBLIC_CLOUD_NAME;
-  const uploadPreset = process.env.NEXT_PUBLIC_UPLOAD_PRESET;
+  const maxFileSizeBytes = 10 * 1024 * 1024;
+  if (file.size > maxFileSizeBytes) {
+    throw new Error("Image must be 10 MB or smaller.");
+  }
+  const cloudName = (process.env.NEXT_PUBLIC_CLOUD_NAME || "").trim();
+  const uploadPreset = (process.env.NEXT_PUBLIC_UPLOAD_PRESET || "").trim();
   if (!cloudName || !uploadPreset) {
     throw new Error(
       "Image uploads are not configured. Set NEXT_PUBLIC_CLOUD_NAME and NEXT_PUBLIC_UPLOAD_PRESET.",
@@ -144,7 +148,7 @@ export const getVehicleById = async (id, token) => {
     }
 
     const result = await apiGet(
-      `/vehicles/${id}`,
+      `/vehicles/${encodeURIComponent(id)}`,
       token
     );
 

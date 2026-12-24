@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Search } from "lucide-react";
 
 export function MetricCard({
@@ -30,7 +31,7 @@ export function EmptyState({ title, description, actionHref, actionLabel = "Expl
       <h2>{title}</h2>
       <p>{description}</p>
       {actionHref && (
-        <a className="primary-link" href={actionHref}>{actionLabel}</a>
+        <Link className="primary-link" href={actionHref}>{actionLabel}</Link>
       )}
     </section>
   );

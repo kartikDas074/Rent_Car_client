@@ -41,7 +41,9 @@ export default function SignInForm() {
         await authClient.getSession();
         await authClient.token();
         const next = new URLSearchParams(window.location.search).get("next");
-        router.replace(next && next.startsWith("/") ? next : "/");
+        const safeNext =
+          next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+        router.replace(safeNext);
         router.refresh();
       }
     } catch {
