@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Navbar from "@/Component/Navbar";
 import { authClient, useSession } from "@/lib/auth-client";
 import { reconcileBookingPayment } from "@/lib/vehicle";
 import { AlertCircle, CheckCircle2, Clock3, RotateCcw } from "lucide-react";
@@ -107,8 +106,6 @@ function BookingSuccessContent() {
   }
 
   return (
-    <>
-      <Navbar />
       <main className="payment-result-page">
         <section className="payment-result-card" aria-live="polite">
           <div className={`payment-result-icon ${outcome}`}>
@@ -166,7 +163,6 @@ function BookingSuccessContent() {
           </Link>
         </section>
       </main>
-    </>
   );
 }
 
@@ -174,15 +170,12 @@ export default function BookingSuccessPage() {
   return (
     <Suspense
       fallback={
-        <>
-          <Navbar />
-          <main className="payment-result-page">
-            <section className="payment-result-card" role="status">
-              <span className="dashboard-spinner" />
-              Loading payment status...
-            </section>
-          </main>
-        </>
+        <main className="payment-result-page">
+          <section className="payment-result-card" role="status">
+            <span className="dashboard-spinner" />
+            Loading payment status...
+          </section>
+        </main>
       }
     >
       <BookingSuccessContent />

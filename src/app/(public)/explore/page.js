@@ -1,4 +1,3 @@
-import Navbar from "@/Component/Navbar";
 import ExploreVehicles from "@/Component/ExploreVehicles";
 
 export const metadata = {
@@ -8,9 +7,6 @@ export const metadata = {
 
 export default function ExplorePage() {
   return (
-    <>
-      <Navbar />
-      <ExploreVehicles />
-    </>
+    <ExploreVehicles />
   );
 }

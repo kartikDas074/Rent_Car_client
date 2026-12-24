@@ -12,8 +12,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "RideNest",
-  description: "Car and bike rentals made simple.",
+  title: {
+    default: "RideNest | Car & Bike Rentals",
+    template: "%s | RideNest",
+  },
+  description: "Discover reliable cars and bikes, and book your next journey with RideNest.",
 };
 
 export default function RootLayout({ children }) {
