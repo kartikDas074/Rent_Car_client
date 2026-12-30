@@ -15,7 +15,6 @@ Users with the `blocked` role lose access to protected APIs; it is a restricted 
 | Resource | URL |
 |---|---|
 | Live Frontend | https://rent-car-client-steel.vercel.app |
-| Live Backend | [ADD_LIVE_BACKEND_URL] |
 | Client Repository | https://github.com/kartikDas074/Rent_Car_client.git |
 | Server Repository | https://github.com/kartikDas074/Rent_Car_Server.git |
 
@@ -28,7 +27,7 @@ These fields are intentionally left as placeholders because dedicated evaluation
 | Admin | admin@gmail.com | 12345678 |
 
 
-Do not use production credentials or secrets in a README or test account table.
+
 
 ## Key Features
 
